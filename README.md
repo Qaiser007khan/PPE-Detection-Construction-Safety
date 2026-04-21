@@ -1,88 +1,82 @@
-# PPE Detection for Construction Site Safety using YoloV8
-![Alt text](assets/videoconstruc2.gif)
-> 4,764 workers died on the job in 2020 (3.4 per 100,000 full-time equivalent workers). Workers in transportation and material moving occupations and construction and extraction occupations accounted for nearly half of all fatal occupational injuries (47.4 percent), representing 1,282 and 976 workplace deaths, respectively. 
->
-> *Occupational Safety and Health Administration (US Department of Labour)*
+# PPE Compliance Detection for Construction Site Safety
 
+<p align="center">
+	<img src="assets/videoconstruc2.gif" alt="PPE detection demo preview" width="900" />
+</p>
 
-## Introduction
+<p align="center">
+	<a href="demo_git.avi">Front-page demo video: demo_git.avi</a>
+</p>
 
-There have been various accidents in construction sites, due to the lack of safety equipments for workers. The aim of this project was to detect PPE on a worker, which can be further used for tracking and triggerring alarm (safety monitoring) in future. We use the dataset provided by Roboflow on [**Construction Site Safety Image Dataset**](https://universe.roboflow.com/roboflow-universe-projects/construction-site-safety). 
+This project focuses on Personal Protective Equipment (PPE) compliance detection for construction and industrial environments using object detection.
 
-For easier use the dataset is already uploaded here: [**Kaggle Dataset**](https://www.kaggle.com/datasets/snehilsanyal/construction-site-safety-image-dataset-roboflow).
+## Project Overview
 
-The dataset consists of 2801 image samples with labels in YoloV8 format. These images are split into `train: 2605`, `valid: 114` and `test: 82` sets. Each folder consists of `images` and `labels` folders.
+The model is trained to detect workers, safety equipment, and non-compliance cases from site images/video for real-time monitoring.
 
-There are 10 classes to detect from the dataset: 
+### Detection Classes
 
-**'Hardhat', 'Mask', 'NO-Hardhat', 'NO-Mask', 'NO-Safety Vest', 'Person', 'Safety Cone', 'Safety Vest', 'machinery', 'vehicle'**
+- Hardhat
+- Mask
+- NO-Hardhat
+- NO-Mask
+- NO-Safety Vest
+- Person
+- Safety Cone
+- Safety Vest
+- machinery
+- vehicle
 
+## Dataset
 
-![](assets/ppe.webp)
+- Source: Roboflow Universe, Construction Site Safety (v28)
+- URL: https://universe.roboflow.com/roboflow-universe-projects/construction-site-safety/dataset/28
+- License: CC BY 4.0
+- Images: 2801
+- Format: YOLO
 
+## Repository Structure
 
-## Setup
+- data/: dataset split files and labels, plus dataset configs
+- assets/: project visuals (webp/gif)
+- runs/: training and detection runs
+- output/: exported model outputs
+- demo.mp4, demo_git.avi: sample demo videos
 
-The code was run on Kaggle, with a P100 GPU. We installed the `ultralytics` library by [**Ultralytics**](https://docs.ultralytics.com) to run YoloV8 custom object detection on the dataset.
+## Training Configuration
 
-For more information check out this notebook: [**Check yo'self before you wreck yo'self - CSS EDA**](https://www.kaggle.com/code/snehilsanyal/check-yo-self-before-you-wreck-yo-self-css-eda). 
+Captured training arguments are available in runs/detect/train5/args.yaml.
 
-**Note:** This repository contains all the results, visualizations and best model after custom training on the dataset.
+Key settings:
 
-## File Hierarchy
+- task: detect
+- model: yolo26s.pt
+- epochs: 100
+- imgsz: 640
+- batch: 16
+- data config: data/data.yaml
 
-1. `data` folder consists of the yaml file required for training. It also contains 3 folders `train`, `valid` and `test`. Each of these folders have 2 subfolders `images` (with .jpg files) and `labels` (with .txt annotations).
-2. `results` folder consists of the prediction results of the model, confusion matrix plot, visualizations of the train and valid batches and PR curves.
-3. `models` folder consists of 2 models, `yolov8n.pt` which is the pre-trained model on COCO128.yaml and `best.pt` which is the custom trained yolov8n model on our dataset.
-4. `source_files` folder consists of videos and images for evaluation of our custom trained model.
-5. `output` folder consists of output produced by our custom object detection model after 100 epochs of training.
+## Quick Start (Ultralytics)
 
+1. Install dependencies:
 
-
-## Code
-
+```bash
+pip install ultralytics
 ```
-├───.ipynb_checkpoints
-├───assets
-├───data
-├───├──data.yaml
-├───├──ppe_data.yaml
-│   ├───test
-│   │   ├───images
-│   │   └───labels
-│   ├───train
-│   │   ├───images
-│   │   └───labels
-│   └───valid
-│       ├───images
-│       └───labels
-├───models
-├───output
-│   └───output_yolov8n_100e
-├───results
-└───source_files
+
+2. Train:
+
+```bash
+yolo detect train model=yolo26s.pt data=data/data.yaml epochs=100 imgsz=640 batch=16
 ```
 
-## Results
+3. Run prediction on demo video:
 
-The training of YoloV8n model was done for 100 epochs and was completed in 2.719 hours. After training, we get the following results:
+```bash
+yolo predict model=runs/detect/train/weights/best.pt source=demo.mp4
+```
 
-![Alt text](results/confusion_matrix.png)
+## Notes
 
-![Alt text](results/train_batch14672.jpg)
-
-![Alt text](results/val_batch2_pred.jpg)
-
-![Alt text](results/results.png)
-
-## Outputs
-
-![Alt text](output/output_yolov8n_100e/construction-safety.jpg)
-![Alt text](output/output_yolov8n_100e/portrait-of-woman-with-mask-and-man-with-safety-glasses-on-a-construction-HX01FH.jpg)
-![Alt text](output/output_yolov8n_100e/two-young-construction-workers-wearing-555864.jpg)
-## Future Work
-
-1. Train the model for more epochs.
-2. Compare with 4 other models by YoloV8.
-3. Create ID tracking of workers and save bounding boxes of workers not wearing proper PPE.
-4. ML App deployment with alarm trigerring.
+- This folder currently stores dataset/configs, training artifacts, and demos.
+- For deployment, use the best checkpoint from runs/detect/.../weights/best.pt.
